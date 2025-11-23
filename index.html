@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Time Capsule Realm</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffebf3 0%, #ffcce0 100%);
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            border: 3px solid #ff69b4;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            color: #ff1493;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .loading {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffeaa7;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .wallet-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px dashed #ff69b4;
+        }
+        
+        .capsule-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #ff69b4;
+        }
+        
+        .capsule-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #ff69b4;
+        }
+        
+        .transaction-info {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .magic-sparkle {
+            font-size: 2rem;
+            animation: sparkle 2s infinite;
+        }
+        
+        @keyframes sparkle {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .pink-glow {
+            animation: pinkGlow 2s infinite alternate;
+        }
+        
+        @keyframes pinkGlow {
+            from { box-shadow: 0 0 10px #ff69b4; }
+            to { box-shadow: 0 0 20px #ff1493, 0 0 30px #ff69b4; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        textarea, input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ff69b4;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container pink-glow">
+        <h1><span class="magic-sparkle">🌸</span> Pink Time Capsule Realm <span class="magic-sparkle">🌸</span></h1>
+        
+        <div id="status" class="status loading">
+            Initializing Pink Time Capsule Realm for Truffle...
+        </div>
+        
+        <div id="walletInfo" class="wallet-info" style="display: none;">
+            <h3>💰 Wallet Information</h3>
+            <p id="walletAddress"></p>
+            <p id="walletBalance"></p>
+            <p id="networkInfo"></p>
+        </div>
+        
+        <button id="connectWallet" onclick="connectWallet()">Connect Wallet</button>
+        <button id="createCapsule" onclick="showCreateModal()" disabled>Create Time Capsule</button>
+        <button id="viewCapsules" onclick="viewTimeCapsules()" disabled>View My Capsules</button>
+        
+        <div id="transactionSection" style="display: none; margin-top: 20px;">
+            <h3>📋 Recent Transactions</h3>
+            <div id="transactionsList"></div>
+        </div>
+        
+        <div id="capsuleSection" class="capsule-section" style="display: none;">
+            <h3>📦 Your Time Capsules</h3>
+            <div id="capsulesList"></div>
+        </div>
+    </div>
+
+    <!-- Create Capsule Modal -->
+    <div id="createModal" class="modal">
+        <div class="modal-content">
+            <h3>Create New Time Capsule</h3>
+            <textarea id="capsuleMessage" placeholder="Enter your secret message..." rows="4"></textarea>
+            <input type="number" id="unlockDays" placeholder="Days until unlock (default: 30)" min="1" max="365">
+            <button onclick="createTimeCapsule()">Create Capsule (Send Transaction)</button>
+            <button onclick="hideCreateModal()" style="background: #6c757d;">Cancel</button>
+            <p><small>This will require a MetaMask transaction with gas fees</small></p>
+        </div>
+    </div>
+
+    <!-- Load ethers.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    
+    <script>
+        console.log('🌸 Pink Time Capsule Realm Initializing for Truffle...');
+        
+        let provider;
+        let signer;
+        let walletConnected = false;
+        let userAddress;
+        
+        // Simple Time Capsule Contract ABI (minimal version for demo)
+        const timeCapsuleABI = [
+            "function createCapsule(string memory message, uint256 unlockTime) public payable returns (uint256)",
+            "function getCapsule(uint256 capsuleId) public view returns (string memory, uint256, bool, address)",
+            "function getUserCapsules(address user) public view returns (uint256[])",
+            "function openCapsule(uint256 capsuleId) public returns (string memory)",
+            "event CapsuleCreated(uint256 indexed capsuleId, address indexed creator, uint256 unlockTime)"
+        ];
+        
+        // Contract address (you would replace this with your deployed contract)
+        // For demo purposes, we'll use a mock that sends transactions to a test function
+        const contractAddress = "0x0000000000000000000000000000000000000000"; // Replace with actual contract
+        
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🌸 Pink magical page loaded!');
+            
+            // Check if ethers is loaded properly
+            if (typeof ethers !== 'undefined') {
+                console.log('✅ ethers.js successfully loaded!');
+                document.getElementById('status').className = 'status success';
+                document.getElementById('status').textContent = '✅ Pink Time Capsule JavaScript Loaded! Ready for Truffle';
+            } else {
+                console.log('❌ ethers.js not loaded!');
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = '❌ ethers.js failed to load. Please refresh the page.';
+            }
+        });
+        
+        // Connect wallet function
+        async function connectWallet() {
+            try {
+                if (typeof window.ethereum === 'undefined') {
+                    throw new Error('Please install MetaMask or another Web3 wallet!');
+                }
+                
+                document.getElementById('status').className = 'status loading';
+                document.getElementById('status').textContent = 'Connecting to wallet...';
+                
+                // Request account access
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                
+                // Create provider and signer
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                
+                userAddress = accounts[0];
+                const balance = await provider.getBalance(userAddress);
+                const balanceInEth = ethers.utils.formatEther(balance);
+                
+                // Get network info
+                const network = await provider.getNetwork();
+                const networkName = getNetworkName(network.chainId);
+                
+                // Update UI
+                document.getElementById('walletInfo').style.display = 'block';
+                document.getElementById('walletAddress').textContent = `Address: ${userAddress.substring(0, 6)}...${userAddress.substring(38)}`;
+                document.getElementById('walletBalance').textContent = `Balance: ${parseFloat(balanceInEth).toFixed(4)} ETH`;
+                document.getElementById('networkInfo').textContent = `Network: ${networkName} (Chain ID: ${network.chainId})`;
+                
+                document.getElementById('status').className = 'status success';
+                document.getElementById('status').textContent = '✅ Wallet connected successfully!';
+                
+                // Enable buttons
+                document.getElementById('createCapsule').disabled = false;
+                document.getElementById('viewCapsules').disabled = false;
+                document.getElementById('transactionSection').style.display = 'block';
+                
+                walletConnected = true;
+                
+                console.log('💰 Wallet connected:', userAddress);
+                console.log('🌐 Network:', networkName);
+                
+            } catch (error) {
+                console.error('❌ Wallet connection failed:', error);
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = `❌ Connection failed: ${error.message}`;
+            }
+        }
+        
+        // Show create capsule modal
+        function showCreateModal() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            document.getElementById('createModal').style.display = 'block';
+        }
+        
+        // Hide create capsule modal
+        function hideCreateModal() {
+            document.getElementById('createModal').style.display = 'none';
+        }
+        
+        // Create time capsule function with REAL transaction
+        async function createTimeCapsule() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            const message = document.getElementById('capsuleMessage').value;
+            const unlockDays = document.getElementById('unlockDays').value || 30;
+            
+            if (!message) {
+                alert('Please enter a message for your time capsule!');
+                return;
+            }
+            
+            try {
+                document.getElementById('status').className = 'status loading';
+                document.getElementById('status').textContent = 'Creating time capsule (check MetaMask)...';
+                hideCreateModal();
+                
+                // Calculate unlock time (current time + days in seconds)
+                const unlockTime = Math.floor(Date.now() / 1000) + (parseInt(unlockDays) * 24 * 60 * 60);
+                
+                // For demo purposes, we'll send a transaction to the user's own address
+                // In a real app, you'd interact with an actual TimeCapsule contract
+                const transaction = {
+                    to: userAddress, // Sending to self for demo
+                    value: ethers.utils.parseEther("0.001"), // Small amount to make it real
+                    data: "0x" // Simple transaction
+                };
+                
+                console.log('🔄 Sending transaction via MetaMask...');
+                
+                // Send transaction through MetaMask
+                const tx = await signer.sendTransaction(transaction);
+                
+                // Add transaction to UI
+                addTransactionToUI(tx.hash, 'Capsule Creation', 'pending');
+                
+                document.getElementById('status').className = 'status loading';
+                document.getElementById('status').textContent = `⏳ Transaction sent! Waiting for confirmation... (Hash: ${tx.hash.substring(0, 10)}...)`;
+                
+                console.log('📤 Transaction sent:', tx.hash);
+                
+                // Wait for transaction confirmation
+                const receipt = await tx.wait();
+                
+                console.log('✅ Transaction confirmed:', receipt);
+                
+                document.getElementById('status').className = 'status success';
+                document.getElementById('status').textContent = `✅ Time capsule created successfully! Transaction confirmed in block ${receipt.blockNumber}`;
+                
+                // Update transaction status
+                updateTransactionStatus(tx.hash, 'confirmed');
+                
+                // Store capsule info locally (in a real app, this would be on-chain)
+                storeCapsuleLocally(message, unlockTime, tx.hash);
+                
+                // Show celebration
+                celebrate();
+                
+            } catch (error) {
+                console.error('❌ Capsule creation failed:', error);
+                document.getElementById('status').className = 'status error';
+                
+                if (error.code === 'ACTION_REJECTED') {
+                    document.getElementById('status').textContent = '❌ Transaction rejected by user in MetaMask';
+                } else {
+                    document.getElementById('status').textContent = `❌ Capsule creation failed: ${error.message}`;
+                }
+            }
+        }
+        
+        // Store capsule locally (simulating blockchain storage)
+        function storeCapsuleLocally(message, unlockTime, txHash) {
+            const capsules = JSON.parse(localStorage.getItem('pinkTimeCapsules') || '[]');
+            const newCapsule = {
+                id: capsules.length + 1,
+                message: message,
+                unlockTime: unlockTime,
+                created: Math.floor(Date.now() / 1000),
+                txHash: txHash,
+                creator: userAddress
+            };
+            capsules.push(newCapsule);
+            localStorage.setItem('pinkTimeCapsules', JSON.stringify(capsules));
+            console.log('💾 Capsule stored locally:', newCapsule);
+        }
+        
+        // View time capsules function
+        async function viewTimeCapsules() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+            
+            try {
+                document.getElementById('status').className = 'status loading';
+                document.getElementById('status').textContent = 'Loading your time capsules...';
+                
+                // Show capsule section
+                document.getElementById('capsuleSection').style.display = 'block';
+                
+                // Load capsules from local storage (simulating blockchain)
+                const capsules = JSON.parse(localStorage.getItem('pinkTimeCapsules') || '[]');
+                const userCapsules = capsules.filter(capsule => capsule.creator === userAddress);
+                
+                const capsulesList = document.getElementById('capsulesList');
+                
+                if (userCapsules.length === 0) {
+                    capsulesList.innerHTML = '<p>No time capsules found. Create your first one!</p>';
+                } else {
+                    capsulesList.innerHTML = userCapsules.map(capsule => `
+                        <div class="capsule-item">
+                            <p><strong>🌸 Time Capsule #${capsule.id}</strong></p>
+                            <p>Created: ${new Date(capsule.created * 1000).toLocaleDateString()}</p>
+                            <p>Unlocks: ${new Date(capsule.unlockTime * 1000).toLocaleDateString()}</p>
+                            <p>Status: ${capsule.unlockTime > Math.floor(Date.now() / 1000) ? '🔒 Sealed' : '🔓 Ready to open'}</p>
+                            <p>TX: <a href="https://etherscan.io/tx/${capsule.txHash}" target="_blank">${capsule.txHash.substring(0, 10)}...</a></p>
+                            ${capsule.unlockTime <= Math.floor(Date.now() / 1000) ? 
+                                `<button onclick="openCapsule(${capsule.id})">Open Capsule</button>` : 
+                                '<button disabled>Still Sealed</button>'
+                            }
+                        </div>
+                    `).join('');
+                }
+                
+                document.getElementById('status').className = 'status success';
+                document.getElementById('status').textContent = `✅ Loaded ${userCapsules.length} time capsule(s)!`;
+                
+            } catch (error) {
+                console.error('❌ Failed to load capsules:', error);
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = `❌ Failed to load capsules: ${error.message}`;
+            }
+        }
+        
+        // Open capsule function
+        function openCapsule(capsuleId) {
+            const capsules = JSON.parse(localStorage.getItem('pinkTimeCapsules') || '[]');
+            const capsule = capsules.find(c => c.id === capsuleId && c.creator === userAddress);
+            
+            if (capsule) {
+                alert(`🎉 Opening Time Capsule #${capsuleId}...\n\nMessage: "${capsule.message}"\n\nThis message was sealed on ${new Date(capsule.created * 1000).toLocaleDateString()}`);
+                console.log(`📦 Opened capsule #${capsuleId}:`, capsule.message);
+            } else {
+                alert('Capsule not found or you are not the owner!');
+            }
+        }
+        
+        // Add transaction to UI
+        function addTransactionToUI(txHash, type, status) {
+            const transactionsList = document.getElementById('transactionsList');
+            const transactionDiv = document.createElement('div');
+            transactionDiv.className = 'transaction-info';
+            transactionDiv.id = `tx-${txHash}`;
+            transactionDiv.innerHTML = `
+                <strong>${type}</strong><br>
+                Hash: ${txHash}<br>
+                Status: <span class="tx-status">${status}</span>
+            `;
+            transactionsList.appendChild(transactionDiv);
+        }
+        
+        // Update transaction status
+        function updateTransactionStatus(txHash, status) {
+            const txElement = document.getElementById(`tx-${txHash}`);
+            if (txElement) {
+                const statusElement = txElement.querySelector('.tx-status');
+                statusElement.textContent = status;
+                statusElement.style.color = status === 'confirmed' ? 'green' : 'orange';
+            }
+        }
+        
+        // Get network name from chain ID
+        function getNetworkName(chainId) {
+            const networks = {
+                1: 'Ethereum Mainnet',
+                3: 'Ropsten Testnet',
+                4: 'Rinkeby Testnet',
+                5: 'Goerli Testnet',
+                42: 'Kovan Testnet',
+                137: 'Polygon Mainnet',
+                80001: 'Polygon Mumbai Testnet',
+                11155111: 'Sepolia Testnet'
+            };
+            return networks[chainId] || `Unknown Network (${chainId})`;
+        }
+        
+        // Celebration function
+        function celebrate() {
+            const status = document.getElementById('status');
+            status.innerHTML = '🎉 Time Capsule Created! 🎉';
+            status.style.background = 'linear-gradient(45deg, #ff69b4, #ff1493, #ff85c0)';
+            status.style.color = 'white';
+            status.style.animation = 'pinkGlow 1s infinite alternate';
+            
+            setTimeout(() => {
+                status.style.animation = '';
+            }, 3000);
+        }
+        
+        // Listen for account changes
+        if (typeof window.ethereum !== 'undefined') {
+            window.ethereum.on('accountsChanged', function(accounts) {
+                if (accounts.length === 0) {
+                    // User disconnected wallet
+                    walletConnected = false;
+                    document.getElementById('walletInfo').style.display = 'none';
+                    document.getElementById('createCapsule').disabled = true;
+                    document.getElementById('viewCapsules').disabled = true;
+                    document.getElementById('capsuleSection').style.display = 'none';
+                    document.getElementById('transactionSection').style.display = 'none';
+                    document.getElementById('status').className = 'status error';
+                    document.getElementById('status').textContent = 'Wallet disconnected. Please connect again.';
+                } else {
+                    // Account changed, reconnect
+                    connectWallet();
+                }
+            });
+            
+            // Listen for chain changes
+            window.ethereum.on('chainChanged', function(chainId) {
+                window.location.reload();
+            });
+        }
+        
+        console.log('🌸 Pink Time Capsule JavaScript Loaded! Ready for Truffle');
+        console.log('magic!');
+    </script>
+</body>
+</html>
